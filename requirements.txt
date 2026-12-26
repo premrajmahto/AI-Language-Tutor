@@ -1,4 +1,6 @@
 streamlit
 google-genai
 edge-tts
+gTTS
 python-dotenv
+audio-recorder-streamlit
