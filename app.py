@@ -6,13 +6,12 @@ import os
 import re
 import edge_tts
 import streamlit as st
+import streamlit.components.v1 as components
 from audio_recorder_streamlit import audio_recorder
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 from gtts import gTTS
-import streamlit.components.v1 as components
-
 
 load_dotenv()
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
@@ -111,7 +110,8 @@ st.markdown(
         margin: 0 !important;
         filter: brightness(1.65) contrast(0.95);
     }
-      /* Mobile Screen Adjustments (< 768px) */
+
+    /* Mobile Screen Adjustments (< 768px) */
     @media (max-width: 768px) {
         .block-container {
             padding-top: 1rem !important;
@@ -151,10 +151,31 @@ st.markdown(
             min-height: 44px !important;
         }
     }
-
     </style>
     """,
     unsafe_allow_html=True,
+)
+
+components.html(
+    """
+    <script>
+      const parentWin = window.parent;
+      if (!parentWin._tutorAudioUnlocked) {
+        parentWin._tutorAudio = new parentWin.Audio();
+        const unlock = () => {
+          if (parentWin._tutorAudioUnlocked) return;
+          parentWin._tutorAudio.src = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+          parentWin._tutorAudio.play().then(() => {
+            parentWin._tutorAudio.pause();
+            parentWin._tutorAudioUnlocked = true;
+          }).catch(() => {});
+        };
+        parentWin.document.addEventListener("pointerdown", unlock, { passive: true });
+        parentWin.document.addEventListener("keydown", unlock, { passive: true });
+      }
+    </script>
+    """,
+    height=0,
 )
 
 defaults = {
@@ -212,30 +233,27 @@ def text_to_speech(text: str, lang: str, gender: str, speed: float) -> bytes:
 
 def render_audio_player(audio_bytes: bytes, autoplay: bool = False):
     b64 = base64.b64encode(audio_bytes).decode("utf-8")
+    st.markdown(
+        f'<audio controls playsinline style="width:100%; height:40px; margin-top:6px;">'
+        f'<source src="data:audio/mp3;base64,{b64}" type="audio/mp3">'
+        f"</audio>",
+        unsafe_allow_html=True,
+    )
     if autoplay:
-        # Uses JS .play() inside an iframe so mobile & desktop browsers autoplay reliably
         components.html(
             f"""
-            <audio id="ai_voice" controls autoplay playsinline style="width:100%; height:40px; margin:0;">
-                <source src="data:audio/mp3;base64,{b64}" type="audio/mp3">
-            </audio>
             <script>
-                const audio = document.getElementById("ai_voice");
-                if (audio) {{
-                    audio.play().catch(e => console.log("Autoplay waiting for user gesture:", e));
-                }}
+              const parentWin = window.parent;
+              const src = "data:audio/mp3;base64,{b64}";
+              if (parentWin._tutorAudio && parentWin._tutorAudioLastSrc !== src) {{
+                parentWin._tutorAudioLastSrc = src;
+                parentWin._tutorAudio.src = src;
+                parentWin._tutorAudio.play().catch(err => console.log("Audio play error:", err));
+              }}
             </script>
             """,
-            height=48,
+            height=0,
         )
-    else:
-        st.markdown(
-            f'<audio controls playsinline style="width:100%; height:40px; margin-top:6px;">'
-            f'<source src="data:audio/mp3;base64,{b64}" type="audio/mp3">'
-            f"</audio>",
-            unsafe_allow_html=True,
-        )
-
 
 def handle_text_submit():
     val = st.session_state.pill_text_box.strip()
