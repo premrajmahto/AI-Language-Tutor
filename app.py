@@ -109,14 +109,13 @@ st.markdown(
         margin: 0 !important;
         filter: brightness(1.65) contrast(0.95);
     }
-
-    /* Mobile Screen Adjustments (< 768px) */
+      /* Mobile Screen Adjustments (< 768px) */
     @media (max-width: 768px) {
         .block-container {
             padding-top: 1rem !important;
             padding-left: 0.65rem !important;
             padding-right: 0.65rem !important;
-            padding-bottom: 5.5rem !important;
+            padding-bottom: 7.5rem !important;
         }
         .hero-banner {
             padding: 14px 16px !important;
@@ -133,7 +132,7 @@ st.markdown(
         }
         .st-key-pill_input_bar {
             position: fixed !important;
-            bottom: 10px !important;
+            bottom: 54px !important;
             left: 10px !important;
             right: 10px !important;
             width: calc(100% - 20px) !important;
@@ -150,6 +149,7 @@ st.markdown(
             min-height: 44px !important;
         }
     }
+
     </style>
     """,
     unsafe_allow_html=True,
