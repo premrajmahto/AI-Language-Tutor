@@ -316,7 +316,7 @@ st.markdown(
     f"""
     <div class="hero-banner" style="background: linear-gradient(135deg, #0D9488 0%, #2563EB 100%);
                 padding: 20px 25px; border-radius: 14px; color: white; margin-bottom: 18px;">
-        <h1 style="margin:0; font-size: 1.9rem;">🗣️ Bilingual Spoken {practice_lang} Coach</h1>
+        <h1 style="margin:0; font-size: 1.9rem;">🗣️ Nova Spoken {practice_lang} Coach</h1>
         <p style="margin:6px 0 0 0; opacity: 0.95;">
             🎤 Click mic &amp; speak (auto-stops when you pause) • 📊 Fluency Scores • 🔊 Corrected pronunciation
         </p>
