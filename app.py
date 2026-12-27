@@ -16,7 +16,7 @@ from gtts import gTTS
 load_dotenv()
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
-st.set_page_config(page_title="AI Bilingual Speaking Coach", page_icon="🗣️", layout="wide")
+st.set_page_config(page_title="AI Multilingual Speaking Coach", page_icon="🗣️", layout="wide")
 
 st.markdown(
     """
@@ -195,6 +195,23 @@ VOICE_MAP = {
     ("English", "Male"): "en-IN-PrabhatNeural",
     ("Hindi", "Female"): "hi-IN-SwaraNeural",
     ("Hindi", "Male"): "hi-IN-MadhurNeural",
+    ("Bengali", "Female"): "bn-IN-TanishaaNeural",
+    ("Bengali", "Male"): "bn-IN-BashkarNeural",
+    ("Kannada", "Female"): "kn-IN-SapnaNeural",
+    ("Kannada", "Male"): "kn-IN-GaganNeural",
+    ("Bhojpuri", "Female"): "hi-IN-SwaraNeural",
+    ("Bhojpuri", "Male"): "hi-IN-MadhurNeural",
+    ("Haryanvi", "Female"): "hi-IN-SwaraNeural",
+    ("Haryanvi", "Male"): "hi-IN-MadhurNeural",
+}
+
+GTTS_LANG_MAP = {
+    "English": "en",
+    "Hindi": "hi",
+    "Bengali": "bn",
+    "Kannada": "kn",
+    "Bhojpuri": "hi",
+    "Haryanvi": "hi",
 }
 
 def format_rate(speed: float) -> str:
@@ -222,7 +239,8 @@ def text_to_speech(text: str, lang: str, gender: str, speed: float) -> bytes:
     except Exception:
         pass
     try:
-        tts = gTTS(text=clean, lang="hi" if lang == "Hindi" else "en", tld="co.in")
+        gtts_code = GTTS_LANG_MAP.get(lang, "en")
+        tts = gTTS(text=clean, lang=gtts_code, tld="co.in")
         fp = io.BytesIO()
         tts.write_to_fp(fp)
         fp.seek(0)
@@ -276,10 +294,21 @@ with st.sidebar:
         st.info("🎤 Speak or type to see your Fluency Score!")
 
     st.divider()
-    practice_lang = st.selectbox("🎯 Language to Practice:", ["English", "Hindi"])
+    practice_lang = st.selectbox(
+        "🎯 Language to Practice:",
+        ["English", "Hindi", "Bengali", "Kannada", "Bhojpuri", "Haryanvi"],
+    )
     explain_lang = st.selectbox(
         "💡 Explain Corrections In:",
-        ["Hindi & English (Bilingual)", "Simple English", "Hindi"],
+        [
+            "Hindi & English (Bilingual)",
+            "Simple English",
+            "Hindi",
+            "Bengali",
+            "Kannada",
+            "Bhojpuri",
+            "Haryanvi",
+        ],
     )
     scenario = st.selectbox(
         "🎭 Practice Scenario:",
@@ -316,7 +345,7 @@ st.markdown(
     f"""
     <div class="hero-banner" style="background: linear-gradient(135deg, #0D9488 0%, #2563EB 100%);
                 padding: 20px 25px; border-radius: 14px; color: white; margin-bottom: 18px;">
-        <h1 style="margin:0; font-size: 1.9rem;">🗣️ Nova Spoken {practice_lang} Coach</h1>
+        <h1 style="margin:0; font-size: 1.9rem;">🗣️ Bilingual Spoken {practice_lang} Coach</h1>
         <p style="margin:6px 0 0 0; opacity: 0.95;">
             🎤 Click mic &amp; speak (auto-stops when you pause) • 📊 Fluency Scores • 🔊 Corrected pronunciation
         </p>
@@ -338,6 +367,7 @@ with tab_chat:
             with st.spinner("🎙️ Tutor is preparing greeting..."):
                 init_prompt = (
                     f"You are a friendly spoken {practice_lang} tutor. Start a roleplay for '{scenario}'. "
+                    f"Write 'reply' in native script (Devanagari for Hindi/Bhojpuri/Haryanvi, Bengali script for Bengali, Kannada script for Kannada, Latin script for English) so text-to-speech pronounces it accurately. "
                     f"Greet the student in {practice_lang} and ask 1 simple opening question. "
                     f"Return ONLY valid JSON with keys: 'tip' (short welcome tip in {explain_lang}) and "
                     f"'reply' (greeting + question in {practice_lang})."
@@ -458,6 +488,7 @@ with tab_chat:
             )
             tutor_instruction = (
                 f"You are a warm, smart spoken {practice_lang} tutor helping an Indian learner (context: '{scenario}'). "
+                f"Write all '{practice_lang}' responses ('reply' and 'corrected') in native script (Devanagari for Hindi/Bhojpuri/Haryanvi, Bengali script for Bengali, Kannada script for Kannada, Latin script for English) so text-to-speech pronounces them accurately. "
                 f"1. Carefully listen to the attached audio (or read the typed text). If the audio is silent, mostly background noise, or unintelligible, set 'what_user_said' to 'UNCLEAR'. Otherwise transcribe the exact words the student said into 'what_user_said'. "
                 f"2. If 'what_user_said' is 'UNCLEAR', politely ask the student to repeat a bit louder or closer to the mic in 'reply', set 'corrected' to '', and 'score' to 0. "
                 f"3. Otherwise, directly answer the student's question or respond naturally in {practice_lang} inside 'reply' (2-3 sentences max). "
