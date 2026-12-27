@@ -11,6 +11,8 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 from gtts import gTTS
+import streamlit.components.v1 as components
+
 
 load_dotenv()
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
@@ -210,13 +212,30 @@ def text_to_speech(text: str, lang: str, gender: str, speed: float) -> bytes:
 
 def render_audio_player(audio_bytes: bytes, autoplay: bool = False):
     b64 = base64.b64encode(audio_bytes).decode("utf-8")
-    auto_attr = "autoplay" if autoplay else ""
-    st.markdown(
-        f'<audio controls {auto_attr} style="width:100%; height:40px; margin-top:6px;">'
-        f'<source src="data:audio/mp3;base64,{b64}" type="audio/mp3">'
-        f"</audio>",
-        unsafe_allow_html=True,
-    )
+    if autoplay:
+        # Uses JS .play() inside an iframe so mobile & desktop browsers autoplay reliably
+        components.html(
+            f"""
+            <audio id="ai_voice" controls autoplay playsinline style="width:100%; height:40px; margin:0;">
+                <source src="data:audio/mp3;base64,{b64}" type="audio/mp3">
+            </audio>
+            <script>
+                const audio = document.getElementById("ai_voice");
+                if (audio) {{
+                    audio.play().catch(e => console.log("Autoplay waiting for user gesture:", e));
+                }}
+            </script>
+            """,
+            height=48,
+        )
+    else:
+        st.markdown(
+            f'<audio controls playsinline style="width:100%; height:40px; margin-top:6px;">'
+            f'<source src="data:audio/mp3;base64,{b64}" type="audio/mp3">'
+            f"</audio>",
+            unsafe_allow_html=True,
+        )
+
 
 def handle_text_submit():
     val = st.session_state.pill_text_box.strip()
