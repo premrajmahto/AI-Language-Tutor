@@ -26,38 +26,60 @@ st.markdown(
         border: 1px solid #424242;
         border-radius: 999px;
         padding: 4px 10px;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-        width: 100%;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+        width: 100% !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
     }
-    /* Keep +, text box, and mic side-by-side on mobile screens */
     .st-key-pill_input_bar div[data-testid="stHorizontalBlock"] {
+        display: flex !important;
         flex-direction: row !important;
         flex-wrap: nowrap !important;
         align-items: center !important;
-        gap: 6px !important;
+        gap: 8px !important;
+        width: 100% !important;
     }
-    .st-key-pill_input_bar div[data-testid="column"]:first-child {
+    /* Lock + column to 38px */
+    .st-key-pill_input_bar div[data-testid="column"]:first-child,
+    .st-key-pill_input_bar div[data-testid="stColumn"]:first-child {
         width: 38px !important;
         min-width: 38px !important;
+        max-width: 38px !important;
         flex: 0 0 38px !important;
     }
-    .st-key-pill_input_bar div[data-testid="column"]:nth-child(2) {
+    /* Let text input fill remaining middle space */
+    .st-key-pill_input_bar div[data-testid="column"]:nth-child(2),
+    .st-key-pill_input_bar div[data-testid="stColumn"]:nth-child(2) {
         flex: 1 1 auto !important;
         min-width: 0 !important;
+        width: auto !important;
     }
-    .st-key-pill_input_bar div[data-testid="column"]:last-child {
+    /* Lock mic column to 40px */
+    .st-key-pill_input_bar div[data-testid="column"]:last-child,
+    .st-key-pill_input_bar div[data-testid="stColumn"]:last-child {
         width: 40px !important;
         min-width: 40px !important;
+        max-width: 40px !important;
         flex: 0 0 40px !important;
     }
+    /* Prevent Streamlit wrapper divs from stretching full width */
+    .st-key-pill_input_bar div[data-testid="stButton"],
+    .st-key-pill_input_bar div[data-testid="element-container"] {
+        width: auto !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+    }
+    .st-key-pill_input_bar div[data-testid="stTextInput"],
     .st-key-pill_input_bar div[data-testid="stTextInput"] > div,
     .st-key-pill_input_bar div[data-testid="stTextInput"] input {
+        width: 100% !important;
+        min-width: 0 !important;
         background-color: transparent !important;
         border: none !important;
         box-shadow: none !important;
         color: #f1f5f9 !important;
-        font-size: 15px !important;
-        padding-left: 4px !important;
+        font-size: 16px !important;
+        padding: 0 4px !important;
     }
     .st-key-pill_input_bar div[data-testid="stTextInput"] input::placeholder {
         color: #9ca3af !important;
@@ -69,8 +91,11 @@ st.markdown(
         border-radius: 50% !important;
         width: 36px !important;
         height: 36px !important;
+        min-width: 36px !important;
+        max-width: 36px !important;
         padding: 0 !important;
         font-size: 18px !important;
+        line-height: 1 !important;
     }
     .st-key-pill_input_bar button[kind="secondary"]:hover {
         background-color: #525252 !important;
@@ -81,31 +106,48 @@ st.markdown(
         border-radius: 50% !important;
         overflow: hidden !important;
         display: block !important;
-        margin-left: auto !important;
+        margin: 0 !important;
         filter: brightness(1.65) contrast(0.95);
     }
 
-    /* Mobile Screen Adjustments (< 640px) */
-    @media (max-width: 640px) {
+    /* Mobile Screen Adjustments (< 768px) */
+    @media (max-width: 768px) {
         .block-container {
-            padding-top: 1.2rem !important;
-            padding-left: 0.75rem !important;
-            padding-right: 0.75rem !important;
-            padding-bottom: 1.5rem !important;
+            padding-top: 1rem !important;
+            padding-left: 0.65rem !important;
+            padding-right: 0.65rem !important;
+            padding-bottom: 5.5rem !important;
         }
         .hero-banner {
             padding: 14px 16px !important;
             border-radius: 10px !important;
+            margin-bottom: 12px !important;
         }
         .hero-banner h1 {
-            font-size: 1.35rem !important;
+            font-size: 1.3rem !important;
             line-height: 1.25 !important;
         }
         .hero-banner p {
-            font-size: 0.85rem !important;
+            font-size: 0.82rem !important;
+            line-height: 1.35 !important;
         }
-        .st-key-pill_input_bar div[data-testid="stTextInput"] input {
-            font-size: 14px !important;
+        .st-key-pill_input_bar {
+            position: fixed !important;
+            bottom: 10px !important;
+            left: 10px !important;
+            right: 10px !important;
+            width: calc(100% - 20px) !important;
+            z-index: 999 !important;
+        }
+        div[data-testid="stChatMessage"] {
+            padding: 0.6rem 0.5rem !important;
+        }
+        div[data-testid="stMetricValue"] {
+            font-size: 1.25rem !important;
+        }
+        button[kind="primary"] {
+            width: 100% !important;
+            min-height: 44px !important;
         }
     }
     </style>
@@ -351,6 +393,7 @@ with tab_chat:
                 icon_name="microphone",
                 icon_size="1x",
                 pause_threshold=pause_sec,
+                energy_threshold=(-1.0, 0.003),
                 sample_rate=16000,
                 key="auto_stop_recorder",
             )
@@ -377,13 +420,14 @@ with tab_chat:
                 ]
             )
             tutor_instruction = (
-                f"You are a warm spoken {practice_lang} coach helping an Indian learner practice '{scenario}'. "
-                f"1. Carefully listen to the attached audio (or read the typed text) and transcribe word-for-word what the student said in 'what_user_said'. "
-                f"2. Give a natural, polite corrected version in {practice_lang} in 'corrected'. "
-                f"3. Rate their fluency & grammar from 1 to 10 (integer) in 'score'. "
-                f"4. Give a concise 1-2 sentence tip in {explain_lang} in 'tip'. "
-                f"5. Extract 1 useful word or phrase from 'corrected' that the student should learn, with its meaning in {explain_lang}, inside 'vocab' as {{\"word\": \"...\", \"meaning\": \"...\"}}. "
-                f"6. Continue the conversation naturally in {practice_lang} in 'reply' (2-3 sentences max, ending with a question). "
+                f"You are a warm, smart spoken {practice_lang} tutor helping an Indian learner (context: '{scenario}'). "
+                f"1. Carefully listen to the attached audio (or read the typed text). If the audio is silent, mostly background noise, or unintelligible, set 'what_user_said' to 'UNCLEAR'. Otherwise transcribe the exact words the student said into 'what_user_said'. "
+                f"2. If 'what_user_said' is 'UNCLEAR', politely ask the student to repeat a bit louder or closer to the mic in 'reply', set 'corrected' to '', and 'score' to 0. "
+                f"3. Otherwise, directly answer the student's question or respond naturally in {practice_lang} inside 'reply' (2-3 sentences max). "
+                f"4. Give a natural, polite corrected version in {practice_lang} in 'corrected'. "
+                f"5. Rate their fluency & grammar from 1 to 10 (integer) in 'score'. "
+                f"6. Give a concise 1-2 sentence tip in {explain_lang} in 'tip'. "
+                f"7. Extract 1 useful word or phrase from 'corrected' with its meaning in {explain_lang} inside 'vocab' as {{\"word\": \"...\", \"meaning\": \"...\"}}. "
                 f"Return ONLY valid JSON with keys: 'what_user_said', 'corrected', 'score', 'tip', 'vocab', 'reply'.\n\n"
                 f"Conversation:\n{recent_history}"
             )
@@ -416,6 +460,10 @@ with tab_chat:
                 spoken_text = (
                     parsed.get("what_user_said") or typed_text or "(Voice message)"
                 )
+                if spoken_text.strip().upper() == "UNCLEAR":
+                    st.warning("🎙️ Couldn't hear clearly (background noise or low mic volume). Please speak a little closer to your laptop mic and try again!")
+                    st.stop()
+
                 corrected_text = parsed.get("corrected", "")
                 score_val = int(parsed.get("score", 7))
                 coach_tip = parsed.get("tip", "")
